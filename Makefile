@@ -22,9 +22,31 @@ include $(THEOS)/makefiles/common.mk
 LIBRARY_NAME = SawitMod
 
 SAWIT_DIR := $(THEOS_PROJECT_DIR)/SawitMod
+PETIT_DIR := $(SAWIT_DIR)/Petit
+IMGUI_DIR := $(SAWIT_DIR)/ThirdParty/imgui
 
-# 所有 C/C++/ObjC 源文件（tests/ 下的自检程序不参与构建）
-SawitMod_FILES = $(shell find $(SAWIT_DIR) -type f \( -name '*.cpp' -o -name '*.mm' -o -name '*.m' -o -name '*.c' \) ! -path '*/tests/*')
+# 星布谷地 iOS 移植版：只编译 Petit 移植层 + ImGui（旧的 心动小镇 模块保留源码但不进库）
+SawitMod_FILES = \
+	$(PETIT_DIR)/Main.cpp \
+	$(PETIT_DIR)/PetitCommon.cpp \
+	$(PETIT_DIR)/PetitPanel.cpp \
+	$(PETIT_DIR)/PetitAuth.cpp \
+	$(PETIT_DIR)/PetitHttp.mm \
+	$(PETIT_DIR)/PetitHook.cpp \
+	$(PETIT_DIR)/PanelUI.mm \
+	$(PETIT_DIR)/PetitSafeMode.cpp \
+	$(PETIT_DIR)/PetitGuard.cpp \
+	$(PETIT_DIR)/TimeAccel.cpp \
+	$(PETIT_DIR)/GotPatch.cpp \
+	$(PETIT_DIR)/LuaHost.cpp \
+	$(PETIT_DIR)/Il2cppMini.cpp \
+	$(PETIT_DIR)/PetitChatHook.cpp \
+	$(PETIT_DIR)/PetitOverlay.mm \
+	$(IMGUI_DIR)/imgui.cpp \
+	$(IMGUI_DIR)/imgui_draw.cpp \
+	$(IMGUI_DIR)/imgui_tables.cpp \
+	$(IMGUI_DIR)/imgui_widgets.cpp \
+	$(IMGUI_DIR)/backends/imgui_impl_opengl3.cpp
 
 # ---- 构建开关（与 Android.mk 对齐）----
 SAWIT_OFFLINE_MODE ?= 0
@@ -37,9 +59,11 @@ SAWIT_DEFINES = \
 	-DSAWIT_DUMP_ENABLE=0 \
 	-DIMGUI_IMPL_OPENGL_ES3=1 \
 	-DGL_SILENCE_DEPRECATION=1 \
-	-DSM_ENABLE_LOG=0
+	-DSM_ENABLE_LOG=0 \
+	-DSM_ALLOW_DOBBY_HOOK=1
 
 SAWIT_INCLUDES = \
+	-I$(PETIT_DIR) \
 	-I$(SAWIT_DIR) \
 	-I$(SAWIT_DIR)/Includes \
 	-I$(SAWIT_DIR)/ThirdParty \
@@ -49,8 +73,8 @@ SAWIT_COMMON_FLAGS = $(SAWIT_DEFINES) $(SAWIT_INCLUDES) -w -fvisibility=hidden
 
 SawitMod_CFLAGS = -fobjc-arc $(SAWIT_COMMON_FLAGS)
 SawitMod_CCFLAGS = -std=c++17 -fexceptions $(SAWIT_COMMON_FLAGS)
-SawitMod_OBJCFLAGS = $(SAWIT_COMMON_FLAGS)
-SawitMod_OBJCCFLAGS = -std=c++17 -fexceptions $(SAWIT_COMMON_FLAGS)
+SawitMod_OBJCFLAGS = -fobjc-arc $(SAWIT_COMMON_FLAGS)
+SawitMod_OBJCCFLAGS = -std=c++17 -fexceptions -fobjc-arc $(SAWIT_COMMON_FLAGS)
 
 SawitMod_FRAMEWORKS = UIKit Foundation Security CFNetwork QuartzCore OpenGLES CoreGraphics
 SawitMod_LIBRARIES = z

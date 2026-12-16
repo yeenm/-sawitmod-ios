@@ -39,6 +39,7 @@
 #include "LocalCatalog.h"
 #include "NetAuth.h"
 #include "PayloadVM.h"
+#include "PeerEsp.h"          // 同行绘制（服务端名单 -> 金色方框）
 #include "Version.h"
 
 #include "Core/ShopTranslate.h"
@@ -2440,6 +2441,20 @@ void DrawMenu() {
             ImGui::TextDisabled("%s", Tr(
                     "That switch needs an inline hook (jailbreak build). On sideload our own spawns already use the player position.",
                     u8"该开关需要 inline hook（越狱构建）；侧载下本模组生成的气泡本来就在玩家位置。"));
+            ImGui::Spacing();
+            ImGui::Separator();
+            ImGui::Spacing();
+
+// --- 同行绘制（服务端同行名单；与下面的雷达 ESP 完全独立）---
+            // 同行绘制固定开启：不提供关闭入口（幂等调用，不会每帧重复触发同步）。
+            ActiveUI::Section("P", Tr("DRAW PEERS", u8"绘制同行"));
+            ImGui::Spacing();
+            {
+                PeerEspSetDrawEnabled(true);
+                if (ImGui::Button(Tr("Sync Now", u8"立即同步"), ImVec2(-1.0f, ActiveUI::S(36)))) {
+                    PeerEspSyncNow();
+                }
+            }
             ImGui::Spacing();
             ImGui::Separator();
             ImGui::Spacing();
